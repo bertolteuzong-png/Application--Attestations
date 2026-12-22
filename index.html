@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attestations</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b2a4a">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+body{font-family:Georgia,serif;background:#fdf6e8;color:#222;margin:0;padding:16px;max-width:560px;margin:auto}
+h1{color:#1b2a4a;font-size:1.25rem}label{display:block;margin-top:12px;font-weight:bold;color:#1b2a4a}
+input,select{width:100%;box-sizing:border-box;font-size:1rem;padding:10px;margin-top:4px;border:1px solid #b8933a;border-radius:6px;background:#fff}
+.c{display:flex;align-items:center;gap:8px;font-weight:normal}.c input{width:auto}
+button{margin-top:18px;width:100%;font-size:1.05rem;padding:14px;border:0;border-radius:8px;background:#1b2a4a;color:#fff}
+#r{margin-top:14px}#r a{display:block;margin-top:10px;padding:12px;text-align:center;border:1px solid #1b2a4a;border-radius:8px;color:#1b2a4a;text-decoration:none}
+#m{color:#b00020;margin-top:10px}
+</style></head><body>
+<h1>Nouvelle attestation de fin de formation</h1>
+<form id="f">
+<label>Civilité<select id="civilite"><option>Monsieur</option><option>Madame</option></select></label>
+<label>Nom complet<input id="nom" required autocomplete="off"></label>
+<label>Date de naissance<input id="naissance" type="date" required></label>
+<label>Lieu de naissance<input id="lieu" required autocomplete="off"></label>
+<label>Spécialité</label>
+<div style="margin-top:4px">Ferronnerie d’art et menuiserie métallique</div>
+<label class="c"><input id="chaudronnerie" type="checkbox"> Ajouter la chaudronnerie</label>
+<label>Date de début<input id="debut" type="date" required></label>
+<label>Date de fin<input id="fin" type="date" required></label>
+<label>Durée (calculée, modifiable)<input id="duree" required></label>
+<label>Date de délivrance<input id="delivrance" type="date" required></label>
+<label>Numéro de l’attestation<input id="numero" required inputmode="numeric" maxlength="4"></label>
+<button type="submit">Créer le PDF</button>
+</form>
+<div id="m"></div><div id="r"></div>
+<script src="pdf-lib.min.js"></script><script src="fontkit.umd.min.js"></script><script src="qrcode.js"></script><script src="pdf.js"></script><script src="app.js"></script>
+</body></html>
