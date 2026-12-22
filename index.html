@@ -10,9 +10,15 @@ input,select{width:100%;box-sizing:border-box;font-size:1rem;padding:10px;margin
 button{margin-top:18px;width:100%;font-size:1.05rem;padding:14px;border:0;border-radius:8px;background:#1b2a4a;color:#fff}
 #r{margin-top:14px}#r a{display:block;margin-top:10px;padding:12px;text-align:center;border:1px solid #1b2a4a;border-radius:8px;color:#1b2a4a;text-decoration:none}
 #m{color:#b00020;margin-top:10px}
+[hidden]{display:none!important}.s{background:#fff;color:#1b2a4a;border:1px solid #1b2a4a}.a{border-bottom:1px solid #b8933a;padding:10px 0}
 </style></head><body>
-<h1>Nouvelle attestation de fin de formation</h1>
-<form id="f">
+<div id="connexion" hidden><h1>Connexion</h1><form id="lf">
+<label>E-mail<input id="email" type="email" required></label>
+<label>Mot de passe<input id="mdp" type="password" required></label>
+<button>Se connecter</button><button type="button" class="s" id="oubli">Mot de passe oublié ?</button></form></div>
+<div id="menu" hidden><button type="button" class="s" id="bNouveau">Nouvelle attestation</button><button type="button" class="s" id="bHisto">Historique</button><button type="button" class="s" id="bSortir">Se déconnecter</button></div>
+<h1 id="titre" hidden>Nouvelle attestation de fin de formation</h1>
+<form id="f" hidden>
 <label>Civilité<select id="civilite"><option>Monsieur</option><option>Madame</option></select></label>
 <label>Nom complet<input id="nom" required autocomplete="off"></label>
 <label>Date de naissance<input id="naissance" type="date" required></label>
@@ -24,9 +30,11 @@ button{margin-top:18px;width:100%;font-size:1.05rem;padding:14px;border:0;border
 <label>Date de fin<input id="fin" type="date" required></label>
 <label>Durée (calculée, modifiable)<input id="duree" required></label>
 <label>Date de délivrance<input id="delivrance" type="date" required></label>
-<label>Numéro de l’attestation<input id="numero" required inputmode="numeric" maxlength="4"></label>
 <button type="submit">Créer le PDF</button>
 </form>
+<div id="verif" hidden><h1>Vérifiez avant d’enregistrer</h1><div id="resume"></div>
+<button type="button" id="bOk">Confirmer et enregistrer</button><button type="button" class="s" id="bRetour">Modifier</button></div>
+<div id="histo" hidden><h1>Historique</h1><div id="liste"></div></div>
 <div id="m"></div><div id="r"></div>
-<script src="pdf-lib.min.js"></script><script src="fontkit.umd.min.js"></script><script src="qrcode.js"></script><script src="pdf.js"></script><script src="app.js"></script>
+<script src="pdf-lib.min.js"></script><script src="fontkit.umd.min.js"></script><script src="qrcode.js"></script><script src="pdf.js"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script src="app.js"></script>
 </body></html>
