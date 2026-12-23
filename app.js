@@ -1,7 +1,10 @@
-// Lien du QR code : site provisoire (sera remplacé à l'étape 4)
+// Lien du QR code : site de vérification
 var LIEN_QR='https://bertolteuzong-png.github.io/Attestation-ETS-FRANCO-ASSONFACK/';
 var $=function(i){return document.getElementById(i);},dureeModifiee=false;
 var CHAMPS=['civilite','nom','naissance','lieu','debut','fin','duree','delivrance'];
+// Copie consultable par le QR code (une page par code secret)
+function fiche(a){var f={chaudronnerie:a.chaudronnerie,numero:a.numero};CHAMPS.forEach(function(k){f[k]=a[k];});return f;}
+function verif(a){return db.collection('verifications').doc(a.code);}
 var brouillon=null,corrige=null,auth,db,occupe=false;
 
 function aujourdhui(){var n=new Date();return new Date(n.getTime()-n.getTimezoneOffset()*60000).toISOString().slice(0,10);}
@@ -43,14 +46,14 @@ function enregistrer(d,ancien){
   var compteur=db.collection('compteur').doc('matricule');
   return db.runTransaction(function(t){
     if(ancien){var a=Object.assign({},d,{numero:ancien.numero,code:ancien.code});
-      t.set(db.collection('attestations').doc(trois(a.numero)),a);return Promise.resolve(a);}
+      t.set(db.collection('attestations').doc(trois(a.numero)),a);t.set(verif(a),fiche(a));return Promise.resolve(a);}
     return t.get(compteur).then(function(c){
       var n=(c.exists?c.data().dernier:5)+1,ref=db.collection('attestations').doc(trois(n));
       return t.get(ref).then(function(x){
         if(x.exists)throw new Error('Le numéro '+trois(n)+' existe déjà (LISEZ-MOI, partie 8).');
         var code=Array.from(crypto.getRandomValues(new Uint8Array(16)),function(o){return o.toString(16).padStart(2,'0');}).join('');
         var a=Object.assign({},d,{numero:n,code:code});
-        t.set(ref,a);t.set(compteur,{dernier:n});return a;
+        t.set(ref,a);t.set(verif(a),fiche(a));t.set(compteur,{dernier:n});return a;
       });
     });
   });
@@ -66,7 +69,8 @@ $('bOk').onclick=function(){
 
 // Refait le PDF à partir des données enregistrées
 function pdf(a,zone){
-  var d=Object.assign({},a,{numero:trois(a.numero),annee:a.delivrance.slice(0,4),lienQr:LIEN_QR});
+  var d=Object.assign({},a,{numero:trois(a.numero),annee:a.delivrance.slice(0,4),lienQr:LIEN_QR+'?c='+a.code});
+  verif(a).set(fiche(a)).catch(erreur);
   zone.textContent='Création du PDF…';
   return Promise.all([lire('modele.pdf'),lire('LiberationSerif-Regular.ttf'),lire('LiberationSerif-Bold.ttf')]).then(function(f){
     return fabriquerPdf(d,{modele:f[0],regular:f[1],bold:f[2]});
