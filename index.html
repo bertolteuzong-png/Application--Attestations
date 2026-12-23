@@ -1,22 +1,29 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Attestations</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b2a4a">
+<title>Attestations</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f1747">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
-body{font-family:Georgia,serif;background:#fdf6e8;color:#222;margin:0;padding:16px;max-width:560px;margin:auto}
-h1{color:#1b2a4a;font-size:1.25rem}label{display:block;margin-top:12px;font-weight:bold;color:#1b2a4a}
-input,select{width:100%;box-sizing:border-box;font-size:1rem;padding:10px;margin-top:4px;border:1px solid #b8933a;border-radius:6px;background:#fff}
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#0f1747 linear-gradient(160deg,#0f1747,#5b2a9d 55%,#ff8a1f) fixed;min-height:100vh;color:#1b1650;margin:0 auto;padding:16px 16px 120px;max-width:560px}
+h1{color:#fff;font-size:1.25rem;display:flex;align-items:center;gap:12px}h1::before{content:"";width:50px;height:50px;flex:none;border-radius:14px;background:url(icon-192.png) center/cover}
+label{display:block;margin-top:12px;font-weight:bold}input,select{width:100%;font-size:1rem;padding:11px;margin-top:4px;border:1px solid #c9bdf0;border-radius:12px;background:#fff;color:#1b1650}
 .c{display:flex;align-items:center;gap:8px;font-weight:normal}.c input{width:auto}
-button{margin-top:18px;width:100%;font-size:1.05rem;padding:14px;border:0;border-radius:8px;background:#1b2a4a;color:#fff}
-#r{margin-top:14px}#r a{display:block;margin-top:10px;padding:12px;text-align:center;border:1px solid #1b2a4a;border-radius:8px;color:#1b2a4a;text-decoration:none}
-#m{color:#b00020;margin-top:10px}
-[hidden]{display:none!important}.s{background:#fff;color:#1b2a4a;border:1px solid #1b2a4a}.a{border-bottom:1px solid #b8933a;padding:10px 0}
+button,#r a{margin-top:18px;width:100%;font-size:1.02rem;padding:14px;background:linear-gradient(#ffa63d,#ee6408);color:#fff;border:0;border-radius:14px;box-shadow:0 5px 0 #a94303;font-weight:bold;cursor:pointer}
+.s{background:linear-gradient(#6a45c4,#2a1c78);color:#fff;border:0;border-radius:14px;box-shadow:0 5px 0 #170f4a;font-weight:bold}#r a{display:block;text-align:center;text-decoration:none}
+#f,#lf,#resume,.a{background:#fff;border:0;border-radius:22px;padding:18px;box-shadow:0 7px 0 #c9bdf0,0 16px 26px #0005;margin-bottom:16px}.a .a{box-shadow:none}#resume .a{padding:8px 0;margin:0;box-shadow:none;border-bottom:1px solid #dcd5f7;border-radius:0}
+#liste>.a button{width:48%;margin-right:2%}#liste,#r{color:#1b1650}#liste:not(:has(.a)),#r:not(:has(a)):not(:empty),#m:not(:empty){background:#fff;border-radius:14px;padding:12px;margin-top:12px}#m{color:#b00020}
+.hero{text-align:center;color:#fff;margin-top:48px}.hero img{width:130px;border-radius:30px;box-shadow:0 14px 30px #0006}.hero h1{display:block;margin-bottom:4px}.hero h1::before{display:none}
+.pw{position:relative;display:block}.pw button{position:absolute;right:4px;top:9px;width:42px;margin:0;padding:6px;background:none;box-shadow:none;color:#5b2a9d}.pw input{padding-right:50px}.pw svg{width:24px;height:24px}.pw button.on{color:#ee6408}
+.attente{pointer-events:none;opacity:.6}[hidden]{display:none!important}#liste>.a>b{display:block}.hero>button{display:flex;align-items:center;gap:14px;background:#fff;color:#1b1650;box-shadow:0 7px 0 #c9bdf0,0 16px 26px #0005;border-radius:22px;text-align:left}.hero>button svg{color:#ee6408}
+nav{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:540px;margin:auto;padding:0 10px;display:flex;gap:8px;z-index:9}
+nav button{flex:1;min-width:0;width:auto;margin:0;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:18px;font:bold .72rem system-ui,sans-serif;color:#1b1650;background:linear-gradient(#fff,#dcd5f7);box-shadow:0 6px 0 #8d7ccc,0 12px 18px #0007;cursor:pointer}
+nav button.on{color:#fff;background:linear-gradient(#ffb04a,#f0660a);box-shadow:0 6px 0 #a94303,0 12px 18px #0007;transform:translateY(-6px)}
+nav button:disabled{opacity:.55}nav svg{width:24px;height:24px}
 </style></head><body>
 <div id="connexion" hidden><h1>Connexion</h1><form id="lf">
 <label>E-mail<input id="email" type="email" required></label>
-<label>Mot de passe<input id="mdp" type="password" required></label>
+<label>Mot de passe<span class="pw"><input id="mdp" type="password" required><button type="button" id="oeil" aria-label="Afficher le mot de passe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
 <button>Se connecter</button><button type="button" class="s" id="oubli">Mot de passe oublié ?</button></form></div>
-<div id="menu" hidden><button type="button" class="s" id="bNouveau">Nouvelle attestation</button><button type="button" class="s" id="bHisto">Historique</button><button type="button" class="s" id="bSortir">Se déconnecter</button></div>
+<div id="accueil" class="hero" hidden><img src="icon-512.png" alt=""><h1>Bienvenue chez<br>ETS FRANCO ASSONFACK</h1><p>La garantie du résultat</p><button type="button" onclick="document.getElementById('bNouveau').click()"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Nouvelle attestation</span></button><button type="button" onclick="document.getElementById('bHisto').click()"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Historique</span></button></div>
 <h1 id="titre" hidden>Nouvelle attestation de fin de formation</h1>
 <form id="f" hidden>
 <label>Civilité<select id="civilite"><option>Monsieur</option><option>Madame</option></select></label>
@@ -36,5 +43,6 @@ button{margin-top:18px;width:100%;font-size:1.05rem;padding:14px;border:0;border
 <button type="button" id="bOk">Confirmer et enregistrer</button><button type="button" class="s" id="bRetour">Modifier</button></div>
 <div id="histo" hidden><h1>Historique</h1><div id="liste"></div></div>
 <div id="m"></div><div id="r"></div>
+<nav id="menu" hidden><button type="button" id="bAccueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Accueil</span></button><button type="button" id="bNouveau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Nouvelle</span></button><button type="button" id="bHisto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Historique</span></button><button type="button" id="bSortir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/></svg><span>Déconnexion</span></button></nav>
 <script src="pdf-lib.min.js"></script><script src="fontkit.umd.min.js"></script><script src="qrcode.js"></script><script src="pdf.js"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script src="app.js"></script>
 </body></html>

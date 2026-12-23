@@ -13,8 +13,10 @@ $('debut').oninput=$('fin').oninput=maj;$('duree').oninput=function(){dureeModif
 function lire(u){return fetch(u).then(function(r){if(!r.ok)throw new Error('Fichier manquant : '+u);return r.arrayBuffer();});}
 function trois(n){return String(n).padStart(3,'0');}
 function message(t){$('m').textContent=t||'';}
-function voir(v){['connexion','f','verif','histo'].forEach(function(i){$(i).hidden=i!==v;});
-  $('titre').hidden=v!=='f';$('menu').hidden=v==='connexion'||!v;message('');$('r').textContent='';window.scrollTo(0,0);}
+function onglet(v){var o={accueil:'bAccueil',histo:'bHisto'}[v]||'bNouveau';
+  ['bAccueil','bNouveau','bHisto','bSortir'].forEach(function(i){$(i).className=i===o?'on':'';});}
+function voir(v){onglet(v);$('mdp').type='password';$('oeil').className='';['accueil','connexion','f','verif','histo'].forEach(function(i){$(i).hidden=i!==v;});
+  $('titre').hidden=v!=='f';$('menu').hidden=v==='connexion';message('');$('r').textContent='';window.scrollTo(0,0);}
 function erreur(x){
   var c=x.code||'';
   if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c))return message('E-mail ou mot de passe incorrect.');
@@ -61,9 +63,9 @@ function enregistrer(d,ancien){
 $('bOk').onclick=function(){
   if(occupe)return;
   if(!navigator.onLine)return message('Pas d’internet : impossible d’enregistrer.');
-  occupe=true;$('bOk').disabled=$('bRetour').disabled=true;$('menu').hidden=true;message('');$('r').textContent='Enregistrement…';
-  enregistrer(brouillon,corrige).then(function(a){corrige=null;voir('');$('menu').hidden=false;return pdf(a,$('r'));})
-  .catch(function(x){$('r').textContent='';$('menu').hidden=false;erreur(x);})
+  occupe=true;$('bOk').disabled=$('bRetour').disabled=true;$('menu').classList.add('attente');message('');$('r').textContent='Enregistrement…';
+  enregistrer(brouillon,corrige).then(function(a){corrige=null;voir('');$('menu').classList.remove('attente');return pdf(a,$('r'));})
+  .catch(function(x){$('r').textContent='';$('menu').classList.remove('attente');erreur(x);})
   .then(function(){occupe=false;$('bOk').disabled=$('bRetour').disabled=false;});
 };
 
@@ -92,12 +94,14 @@ function historique(){
     });
   }).catch(function(x){$('liste').textContent='';erreur(x);});
 }
-$('bNouveau').onclick=nouveau;$('bHisto').onclick=historique;$('bSortir').onclick=function(){auth.signOut();};
+$('bNouveau').onclick=nouveau;$('bHisto').onclick=historique;$('bSortir').onclick=function(){if(confirm('Voulez-vous vraiment vous déconnecter ?'))auth.signOut();};
+$('bAccueil').onclick=function(){voir('accueil');};
+$('oeil').onclick=function(){var voirMdp=$('mdp').type==='password';$('mdp').type=voirMdp?'text':'password';this.className=voirMdp?'on':'';};
 
 if(!window.FIREBASE_CONFIG||FIREBASE_CONFIG.apiKey==='A_COLLER')message('Clés Firebase absentes : remplissez firebase-config.js (LISEZ-MOI, partie 5).');
 else{
   firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();auth.languageCode='fr';
-  auth.onAuthStateChanged(function(u){if(u)nouveau();else{$('lf').reset();voir('connexion');}});
+  auth.onAuthStateChanged(function(u){if(u)voir('accueil');else{$('lf').reset();voir('connexion');}});
   $('lf').onsubmit=function(e){e.preventDefault();message('');auth.signInWithEmailAndPassword($('email').value.trim(),$('mdp').value).catch(erreur);};
   $('oubli').onclick=function(){var m=$('email').value.trim();if(!m)return message('Tapez d’abord votre e-mail.');
     auth.sendPasswordResetEmail(m).then(function(){message('Si ce compte existe, un e-mail vient d’être envoyé (voir aussi les spams).');}).catch(erreur);};
