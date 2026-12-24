@@ -32,6 +32,7 @@ async function fabriquerDevis(d,A){
   function rang(v,o){o=o||{};var f=o.f||R,l=couper(v[0],o.large||col[0][2],f,11),h=8+13*l.length;place(h,true);
     if(o.fond)bande(y-h,h,o.fond);l.forEach(function(s,i){txt(s,G+5,y-14-13*i,11,f);});
     for(var i=1;i<v.length;i++)if(v[i])txt(v[i],col[i][1],y-14,11,f);
+    if(o.montant)droite(o.montant,Z-8,y-14,11,f);
     y-=h;pg.drawLine({start:{x:G,y:y},end:{x:Z,y:y},thickness:.5,color:gris});}
   nouvellePage();
   for(var i=0;i<60;i++)pg.drawRectangle({x:i*W/60,y:832,width:W/60+.5,height:10,color:P.rgb(.106+.8*i/59,.14+.33*i/59,.31-.24*i/59)});
@@ -49,6 +50,7 @@ async function fabriquerDevis(d,A){
   var t=totaux(d);
   d.lignes.forEach(function(l){var v=[l.d,l.u,String(l.q).replace('.',',')];if(d.prix)v.push(fcfa(l.pu),fcfa(Math.round(l.q*l.pu)));rang(v);});
   if(d.prix){var large={large:390};rang(['Total matériaux','','','',fcfa(t.mat)],{f:B,fond:creme});rang(['Main-d’œuvre','','','',fcfa(d.mo)],large);d.autres.forEach(function(x){rang([x.d,'','','',fcfa(x.m)],large);});}
+  else{rang(['Total matériaux'],{f:B,fond:creme,montant:fcfa(t.mat)});rang(['Main-d’œuvre'],{large:390,montant:fcfa(d.mo)});d.autres.forEach(function(x){rang([x.d],{large:390,montant:fcfa(x.m)});});}
   var phrase=enLettres(t.total),montant=phrase+(/(million|milliard)s?$/.test(phrase)?' de':'')+' francs CFA';
   var fin=[[]],lx=0; // le montant en lettres est en gras
   [['Arrêté le présent devis à la somme de',R],[montant,B]].forEach(function(p){p[0].split(' ').forEach(function(m){
