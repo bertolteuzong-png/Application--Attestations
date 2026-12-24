@@ -1,0 +1,124 @@
+// Onglet Devis
+var EP=['1','1,2','1,5','2'];
+function L(t){return t.split(' ');}
+// [nom du parc, unité, choix 1, choix 2, modèle de désignation]
+var PARCS=[
+['Tôle','feuille',L('10 12 15 20 25 30 40 50'),null,'Tôle {a}/10e, 2000×1000'],
+['Fer carré','barre',L('8 10 12 14 16'),null,'Fer carré {a} mm'],
+['Fer lisse','barre',L('6 8 10 12 14 16'),null,'Fer lisse Ø {a}'],
+['Cornière','barre',L('20 25 30 40 50'),L('2 3 4'),'Cornière {a}, ép. {b}'],
+['Fer plat','barre',L('20×3 25×3 30×3 30×4 40×4 50×5'),null,'Fer plat {a}'],
+['Tube carré','barre',L('16 20 25 30 35 40 50 60'),EP,'Tube carré {a}, ép. {b}'],
+['Tube rectangulaire','barre',L('30×15 40×20 50×30 60×40 80×40'),EP,'Tube rectangulaire {a}, ép. {b}'],
+['Tube rond','barre',L('16 19 25 32 40 50 60'),EP,'Tube rond Ø {a}, ép. {b}'],
+['Décoration','pièce',['Flèche','Fleur'],['petit modèle','moyen modèle','grand modèle'],'{a}, {b}'],
+['Paumelle','pièce',L('80 100 120 140'),null,'Paumelle {a} mm'],
+['Serrure','pièce',['Serrure à encastrer','Serrure en applique','Verrou'],null,'{a}'],
+['Consommable','pièce',['Baguette Ø 2,5','Baguette Ø 3,2','Disque à couper Ø 115','Disque à couper Ø 125','Disque à couper Ø 180','Disque à couper Ø 230','Disque à meuler Ø 115','Disque à meuler Ø 125','Disque à meuler Ø 180','Disque à meuler Ø 230','Antirouille','Peinture de finition','Diluant'],null,'{a}']
+];
+var D=null,REG={prix:{},extras:{}},enCours=false;
+function fcfa(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' F';}
+function totaux(d){var m=0,a=0;d.lignes.forEach(function(l){m+=Math.round(l.q*l.pu);});d.autres.forEach(function(x){a+=x.m;});return {mat:m,total:m+d.mo+a};}
+function el(tag,txt,cl){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cl)e.className=cl;return e;}
+function page(titre,sous){voir('devis');var z=$('devis');z.textContent='';var h=el('h1'),t=el('span',titre);if(sous){var s=el('small',sous);s.style.cssText='display:block;font-weight:normal;font-size:.8rem';t.appendChild(s);}h.appendChild(t);z.appendChild(h);return z;}
+function champ(z,nom,type,val){var l=el('label',nom),i=el('input');i.type=type||'text';i.value=val==null?'':val;i.autocomplete='off';if(type==='number'){i.min=0;i.step='any';i.inputMode='decimal';}l.appendChild(i);z.appendChild(l);return i;}
+function liste(z,nom,vals){var l=el('label',nom),s=el('select');vals.forEach(function(v){s.appendChild(el('option',v));});l.appendChild(s);z.appendChild(l);return s;}
+function carte(z){var c=el('div',null,'a');z.appendChild(c);return c;}
+function ligneX(z,texte,oter){var p=el('div',null,'lg');p.appendChild(el('span',texte));var b=bouton('✕',oter,'x');b.setAttribute('aria-label','Retirer '+texte);p.appendChild(b);z.appendChild(p);}
+
+function accueilDevis(){
+  var z=page('Devis');
+  z.appendChild(bouton('Nouveau devis',function(){if(D&&!confirm('Abandonner le devis en cours ?'))return;D={client:'',tel:'',adresse:'',objet:'',lignes:[],autres:[],mo:0,prix:true};client();}));
+  if(D)z.appendChild(bouton('Reprendre le devis en cours',client,'s'));
+  z.appendChild(el('h1','Historique des devis'));
+  var h=el('div',null,'a');h.textContent='Chargement…';z.appendChild(h);
+  db.collection('reglages').doc('devis').get().then(function(x){if(x.exists)REG=Object.assign({prix:{},extras:{}},x.data());}).catch(erreur);
+  db.collection('devis').get({source:'server'}).then(function(s){
+    var t=s.docs.map(function(x){return x.data();}).sort(function(a,b){return b.annee-a.annee||b.numero-a.numero;});
+    h.textContent=t.length?'':'Aucun devis pour le moment.';
+    t.forEach(function(d){var c=el('div',null,'a'),o=el('div');
+      c.appendChild(el('b','N° '+trois(d.numero)+'/ETS-FA/'+d.annee+' : '+d.client+' ('+d.objet+'), '+fcfa(totaux(d).total)));
+      c.appendChild(bouton('Refaire le PDF avec les prix',function(){pdfDevis(Object.assign({},d,{prix:true}),o);}));
+      c.appendChild(bouton('Refaire le PDF sans les prix',function(){pdfDevis(Object.assign({},d,{prix:false}),o);},'s'));
+      c.appendChild(o);h.appendChild(c);});
+  }).catch(function(x){h.textContent='';erreur(x);});
+}
+function client(){
+  var z=page('Nouveau devis'),f=el('form',null,'a');z.appendChild(f);
+  var n=champ(f,'Nom du client','text',D.client),t=champ(f,'Téléphone','tel',D.tel),a=champ(f,'Adresse','text',D.adresse),o=champ(f,'Ouvrage','text',D.objet);
+  n.required=o.required=true;f.appendChild(el('button','Continuer'));
+  f.onsubmit=function(e){e.preventDefault();D.client=n.value.trim();D.tel=t.value.trim();D.adresse=a.value.trim();D.objet=o.value.trim();if(!D.client||!D.objet)return message('Remplissez le nom et l’ouvrage.');parcs();};
+}
+function parcs(){
+  var z=page('Choisir un parc',D.client+' · '+D.objet),g=el('div',null,'grille');z.appendChild(g);
+  PARCS.forEach(function(p){var ok=D.lignes.some(function(l){return l.parc===p[0];});g.appendChild(bouton(p[0]+(ok?' ✔':''),function(){parc(p);},ok?'parc ok':'parc'));});
+  z.appendChild(bouton('Terminer',mainOeuvre));
+}
+function parc(p){
+  var z=page('Parc '+p[0],p[0]==='Tôle'?'Format 2000×1000':''),c=carte(z),AJ='Autre matériau…';
+  var a=liste(c,'Choix',p[2].concat(REG.extras[p[0]]||[],[AJ])),b=p[3]?liste(c,p[0]==='Décoration'?'Taille':'Épaisseur',p[3]):null;
+  var nv=champ(c,'Nom du nouveau matériau'),u=null;
+  if(p[0]==='Consommable')u=liste(c,'Unité',['paquet','pièce','pot','kg']);
+  var q=champ(c,'Quantité','number'),pu=champ(c,'Prix unitaire (F)','number');
+  function nouv(){return a.value===AJ||p[2].indexOf(a.value)<0;}
+  function nom(){if(a.value===AJ)return nv.value.trim();if(nouv())return a.value;return p[4].replace('{a}',a.value).replace('{b}',b?b.value:'');}
+  function change(){
+    nv.parentNode.hidden=a.value!==AJ;if(b)b.parentNode.hidden=nouv();
+    if(u)u.value=/^Baguette/.test(a.value)?'paquet':/^(Antirouille|Peinture|Diluant)/.test(a.value)?'pot':'pièce';
+    var x=REG.prix[nom()];pu.value=x?x.pu:'';if(u&&x)u.value=x.u;
+  }
+  a.onchange=change;if(b)b.onchange=change;nv.onchange=change;change();
+  c.appendChild(bouton('+ Ajouter',function(){
+    var d=nom(),qt=+q.value,px=Math.round(+pu.value);
+    if(!d||!(qt>0)||!(px>0))return message('Indiquez le matériau, la quantité et le prix.');
+    D.lignes.push({parc:p[0],d:d,u:u?u.value:p[1],q:qt,pu:px});
+    REG.prix[d]={pu:px,u:u?u.value:p[1]};
+    if(a.value===AJ){var e=REG.extras[p[0]]||[];if(e.indexOf(d)<0&&p[2].indexOf(d)<0)e.push(d);REG.extras[p[0]]=e;}
+    db.collection('reglages').doc('devis').set(REG,{merge:true}).catch(erreur);
+    parc(p);
+  },'s'));
+  var r=carte(z);
+  D.lignes.forEach(function(l,i){if(l.parc===p[0])ligneX(r,l.d+' × '+l.q+' : '+fcfa(Math.round(l.q*l.pu)),function(){D.lignes.splice(i,1);parc(p);});});
+  r.hidden=!r.firstChild;
+  z.appendChild(bouton('Enregistrer',parcs));
+}
+function mainOeuvre(){
+  var z=page('Main-d’œuvre','Matériaux : '+fcfa(totaux(D).mat)),c=carte(z),mo=champ(c,'Prix de la main-d’œuvre (F)','number',D.mo||'');
+  mo.oninput=function(){D.mo=Math.max(0,Math.round(+mo.value));};
+  var k=carte(z),lib=champ(k,'Autre : libellé'),m=champ(k,'Montant (F)','number');
+  k.appendChild(bouton('+ Autre',function(){if(!lib.value.trim()||!(+m.value>0))return message('Indiquez le libellé et le montant.');D.autres.push({d:lib.value.trim(),m:Math.round(+m.value)});mainOeuvre();},'s'));
+  D.autres.forEach(function(x,i){ligneX(k,x.d+' : '+fcfa(x.m),function(){D.autres.splice(i,1);mainOeuvre();});});
+  z.appendChild(bouton('Enregistrer',function(){if((lib.value.trim()||m.value)&&!confirm('La ligne « Autre » n’est pas ajoutée. Continuer sans elle ?'))return;recap();}));
+}
+function recap(){
+  var z=page('Récapitulatif','Vérifiez avant de générer'),c=carte(z),t=totaux(D);
+  function rang(a,b){var p=el('div',null,'lg');p.appendChild(el('span',a));p.appendChild(el('b',b));c.appendChild(p);}
+  rang(D.client,D.objet);
+  D.lignes.forEach(function(l){rang(l.d+' × '+l.q,fcfa(Math.round(l.q*l.pu)));});
+  rang('Main-d’œuvre',fcfa(D.mo));D.autres.forEach(function(x){rang(x.d,fcfa(x.m));});rang('TOTAL',fcfa(t.total));c.lastChild.style.cssText='font-size:1.2rem;font-weight:bold;border:0;border-top:2px solid #ee6408';
+  var g=el('div',null,'grille');z.appendChild(g);
+  [[true,'Avec les prix'],[false,'Sans les prix']].forEach(function(v){g.appendChild(bouton((D.prix===v[0]?'● ':'○ ')+v[1],function(){D.prix=v[0];recap();},D.prix===v[0]?'parc ok':'parc'));});
+  z.appendChild(bouton('Modifier',client,'s'));
+  z.appendChild(bouton('Générer le devis',generer));
+}
+function generer(){
+  if(enCours)return;
+  if(!totaux(D).total)return message('Le devis est vide.');
+  if(!navigator.onLine)return message('Pas d’internet : impossible d’enregistrer.');
+  enCours=true;message('Enregistrement…');
+  var jour=aujourdhui(),an=+jour.slice(0,4),cpt=db.collection('compteur').doc('devis-'+an),d=Object.assign({},D,{date:jour,annee:an});
+  db.runTransaction(function(tr){return tr.get(cpt).then(function(x){
+    var n=(x.exists?x.data().dernier:0)+1,f=Object.assign({},d,{numero:n});
+    tr.set(db.collection('devis').doc(an+'-'+trois(n)),f);tr.set(cpt,{dernier:n});return f;});})
+  .then(function(f){D=null;var z=page('Devis enregistré'),o=el('div',null,'a');z.appendChild(o);z.appendChild(bouton('Retour aux devis',accueilDevis,'s'));pdfDevis(f,o);})
+  .catch(erreur).then(function(){enCours=false;});
+}
+function pdfDevis(d,zone){
+  zone.textContent='Création du PDF…';
+  Promise.all([lire('icon-512.png'),lire('LiberationSerif-Regular.ttf'),lire('LiberationSerif-Bold.ttf')]).then(function(f){return fabriquerDevis(d,{logo:f[0],regular:f[1],bold:f[2]});})
+  .then(function(b){var u=URL.createObjectURL(new Blob([b],{type:'application/pdf'})),nom='Devis-'+trois(d.numero)+'-'+d.annee+(d.prix?'':'-sans-prix')+'.pdf';
+    zone.innerHTML='<div id="r"></div>';var r=zone.firstChild;r.removeAttribute('id');r.className='liens';
+    [['Télécharger le PDF',nom],['Voir le PDF','']].forEach(function(x){var a=el('a',x[0],'s');a.href=u;if(x[1])a.download=x[1];else a.target='_blank';r.appendChild(a);});
+  }).catch(function(x){zone.textContent='Devis enregistré, mais PDF non créé ('+x.message+'). Retrouvez-le dans l’historique des devis.';});
+}
+$('bDevis').onclick=accueilDevis;

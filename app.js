@@ -13,9 +13,9 @@ $('debut').oninput=$('fin').oninput=maj;$('duree').oninput=function(){dureeModif
 function lire(u){return fetch(u).then(function(r){if(!r.ok)throw new Error('Fichier manquant : '+u);return r.arrayBuffer();});}
 function trois(n){return String(n).padStart(3,'0');}
 function message(t){$('m').textContent=t||'';}
-function onglet(v){var o={accueil:'bAccueil',histo:'bHisto'}[v]||'bNouveau';
-  ['bAccueil','bNouveau','bHisto','bSortir'].forEach(function(i){$(i).className=i===o?'on':'';});}
-function voir(v){onglet(v);$('mdp').type='password';$('oeil').className='';['accueil','connexion','f','verif','histo'].forEach(function(i){$(i).hidden=i!==v;});
+function onglet(v){var o={accueil:'bAccueil',histo:'bHisto',devis:'bDevis'}[v]||'bNouveau';
+  ['bAccueil','bNouveau','bHisto','bDevis','bSortir'].forEach(function(i){$(i).className=i===o?'on':'';});}
+function voir(v){onglet(v);$('mdp').type='password';$('oeil').className='';['accueil','connexion','f','verif','histo','devis'].forEach(function(i){$(i).hidden=i!==v;});
   $('titre').hidden=v!=='f';$('menu').hidden=v==='connexion';message('');$('r').textContent='';window.scrollTo(0,0);}
 function erreur(x){
   var c=x.code||'';
