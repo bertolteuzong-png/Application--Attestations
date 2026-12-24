@@ -40,9 +40,12 @@ function accueilDevis(){
   var z=page('Devis');
   z.appendChild(bouton('Nouveau devis',function(){if(D&&!confirm('Abandonner le devis en cours ?'))return;D={client:'',tel:'',adresse:'',objet:'',lignes:[],autres:[],mo:0,prix:true};client();}));
   if(D){z.appendChild(bouton('Reprendre le devis en cours',client,'s'));abandonner(z);}
-  z.appendChild(el('h1','Historique des devis'));
-  var h=el('div',null,'a');h.textContent='Chargement…';z.appendChild(h);
+  z.appendChild(bouton('Historique des devis',histoDevis,'s'));
   db.collection('reglages').doc('devis').get().then(function(x){if(x.exists)REG=Object.assign({prix:{},extras:{}},x.data());}).catch(erreur);
+}
+function histoDevis(){
+  var z=page('Historique des devis'),h=el('div',null,'a');h.textContent='Chargement…';z.appendChild(h);
+  z.appendChild(bouton('Retour aux devis',accueilDevis,'s'));
   db.collection('devis').get({source:'server'}).then(function(s){
     var t=s.docs.map(function(x){return x.data();}).sort(function(a,b){return b.annee-a.annee||b.numero-a.numero;});
     h.textContent=t.length?'':'Aucun devis pour le moment.';

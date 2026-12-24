@@ -13,9 +13,9 @@ $('debut').oninput=$('fin').oninput=maj;$('duree').oninput=function(){dureeModif
 function lire(u){return fetch(u).then(function(r){if(!r.ok)throw new Error('Fichier manquant : '+u);return r.arrayBuffer();});}
 function trois(n){return String(n).padStart(3,'0');}
 function message(t){$('m').textContent=t||'';}
-function onglet(v){var o={accueil:'bAccueil',histo:'bHisto',devis:'bDevis'}[v]||'bNouveau';
-  ['bAccueil','bNouveau','bHisto','bDevis','bSortir'].forEach(function(i){$(i).className=i===o?'on':'';});}
-function voir(v){onglet(v);$('mdp').type='password';$('oeil').className='';['accueil','connexion','f','verif','histo','devis'].forEach(function(i){$(i).hidden=i!==v;});
+function onglet(v){var o={accueil:'bAccueil',devis:'bDevis'}[v]||'bAtt';
+  ['bAccueil','bAtt','bDevis','bSortir'].forEach(function(i){$(i).className=i===o?'on':'';});}
+function voir(v){onglet(v);$('mdp').type='password';$('oeil').className='';['accueil','connexion','f','verif','histo','att','devis'].forEach(function(i){$(i).hidden=i!==v;});
   $('titre').hidden=v!=='f';$('menu').hidden=v==='connexion';message('');$('r').textContent='';window.scrollTo(0,0);}
 function erreur(x){
   var c=x.code||'';
@@ -95,7 +95,7 @@ function historique(){
   }).catch(function(x){$('liste').textContent='';erreur(x);});
 }
 $('bNouveau').onclick=nouveau;$('bHisto').onclick=historique;$('bSortir').onclick=function(){if(confirm('Voulez-vous vraiment vous déconnecter ?'))auth.signOut();};
-$('bAccueil').onclick=function(){voir('accueil');};
+$('bAccueil').onclick=function(){voir('accueil');};$('bAtt').onclick=function(){voir('att');};
 $('oeil').onclick=function(){var voirMdp=$('mdp').type==='password';$('mdp').type=voirMdp?'text':'password';this.className=voirMdp?'on':'';};
 
 if(!window.FIREBASE_CONFIG||FIREBASE_CONFIG.apiKey==='A_COLLER')message('Clés Firebase absentes : remplissez firebase-config.js (LISEZ-MOI, partie 5).');
