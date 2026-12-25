@@ -40,11 +40,11 @@ function accueilDevis(){
   var z=page('Devis');
   z.appendChild(bouton('Nouveau devis',function(){if(D&&!confirm('Abandonner le devis en cours ?'))return;D={client:'',tel:'',adresse:'',objet:'',lignes:[],autres:[],mo:0,prix:true};client();}));
   if(D){z.appendChild(bouton('Reprendre le devis en cours',client,'s'));abandonner(z);}
-  z.appendChild(bouton('Historique des devis',histoDevis,'s'));
+  z.appendChild(bouton('Historique des devis',histoDevis,'s'));z.appendChild(bouton('Prix des articles',tarifs,'s'));
   db.collection('reglages').doc('devis').get().then(function(x){if(x.exists)REG=Object.assign({prix:{},extras:{}},x.data());}).catch(erreur);
 }
 function histoDevis(){
-  var z=page('Historique des devis'),h=el('div',null,'a');h.textContent='Chargement…';z.appendChild(h);
+  var z=page('Historique des devis'),barre=el('div'),h=el('div',null,'a');h.textContent='Chargement…';z.appendChild(barre);z.appendChild(h);
   z.appendChild(bouton('Retour aux devis',accueilDevis,'s'));
   db.collection('devis').get({source:'server'}).then(function(s){
     var t=s.docs.map(function(x){return x.data();}).sort(function(a,b){return b.annee-a.annee||b.numero-a.numero;});
@@ -56,6 +56,8 @@ function histoDevis(){
       c.appendChild(bouton('Refaire le PDF avec les prix',function(){pdfDevis(Object.assign({},d,{prix:true}),o);}));
       c.appendChild(bouton('Refaire le PDF sans les prix',function(){pdfDevis(Object.assign({},d,{prix:false}),o);},'s'));
       c.appendChild(o);h.appendChild(c);});
+    if(t.length)outils(barre,h.children,t.map(function(d){return trois(d.numero)+'/ETS-FA/'+d.annee+' '+d.client;}),'Devis',
+      [['Numéro','Date','Client','Téléphone','Adresse','Objet','Total matériaux','Main-d’œuvre','Total général']].concat(t.map(function(d){var x=totaux(d);return [trois(d.numero)+'/ETS-FA/'+d.annee,dateFr(d.date),d.client,d.tel,d.adresse,d.objet,x.mat,d.mo,x.total];})));
   }).catch(function(x){h.textContent='';erreur(x);});
 }
 function client(){
@@ -141,5 +143,38 @@ function pdfDevis(d,zone){
     if(fichier&&navigator.canShare&&navigator.canShare({files:[fichier]})){var w=el('a','Envoyer par WhatsApp','s');w.href='#';w.onclick=function(e){e.preventDefault();navigator.share({files:[fichier]}).catch(function(x){if(x.name!=='AbortError')message('Envoi impossible : téléchargez le PDF puis envoyez-le.');});};r.appendChild(w);}
     [['Télécharger le PDF',nom],['Voir le PDF','']].forEach(function(x){var a=el('a',x[0],'s');a.href=u;if(x[1])a.download=x[1];else a.target='_blank';r.appendChild(a);});
   }).catch(function(x){zone.textContent='Devis enregistré, mais PDF non créé ('+x.message+'). Retrouvez-le dans l’historique des devis.';});
+}
+// Recherche et sauvegarde de la liste (les deux historiques)
+function simple(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+function outils(zone,cartes,textes,nom,lignes){
+  zone.textContent='';var c=carte(zone),q=champ(c,'Rechercher (nom ou numéro)','search','');
+  q.oninput=function(){var m=simple(q.value.trim());textes.forEach(function(t,i){cartes[i].hidden=simple(t).indexOf(m)<0;});};
+  var b=bouton('Sauvegarder la liste',function(){
+    var csv=lignes.map(function(l){return l.map(function(v){v=String(v==null?'':v);if(/^[=@]|^[+\-](?![\d ]*$)/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}).join(';');}).join('\r\n');
+    var a=el('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=nom+'-'+aujourdhui()+'.csv';document.body.appendChild(a);a.click();a.remove();
+  },'s');b.style.marginBottom='16px';zone.appendChild(b);
+}
+// Prix des articles : page de consultation à part, jamais utilisée dans la saisie des devis
+function tarifs(){
+  var z=page('Prix des articles','Choisissez un parc'),g=el('div',null,'grille');z.appendChild(g);
+  PARCS.forEach(function(p){g.appendChild(bouton(p[0],function(){tarifsParc(p);},'parc'));});
+  z.appendChild(bouton('Retour aux devis',accueilDevis,'s'));
+}
+function tarifsParc(p){
+  var z=page('Prix : '+p[0],'Prix unitaires (F)'),c=carte(z),champs={},prix={};c.textContent='Chargement…';
+  var ok=bouton('Enregistrer',function(){
+    if(!navigator.onLine)return message('Pas d’internet : impossible d’enregistrer.');
+    Object.keys(champs).forEach(function(n){var v=+champs[n].value.replace(/\D/g,'');if(v)prix[n]=v;else delete prix[n];});
+    message('Enregistrement…');db.collection('reglages').doc('tarifs').set({prix:prix}).then(function(){message('Prix enregistrés.');}).catch(erreur);
+  });
+  ok.disabled=true;z.appendChild(ok);z.appendChild(bouton('Retour aux parcs',tarifs,'s'));
+  var R=db.collection('reglages');
+  Promise.all([R.doc('tarifs').get({source:'server'}),R.doc('devis').get()]).then(function(x){
+    if(x[0].exists)prix=x[0].data().prix||{};
+    var noms=[];p[2].forEach(function(a){(p[3]||['']).forEach(function(b){noms.push(p[4].replace('{a}',a).replace('{b}',b));});});
+    var plus=x[1].exists&&(x[1].data().extras||{})[p[0]]||[];
+    c.textContent='';noms.concat(plus).forEach(function(n){champs[n]=champ(c,n,'text',prix[n]?fcfa(prix[n]).slice(0,-2):'');champs[n].inputMode='numeric';});
+    ok.disabled=false;
+  }).catch(function(x){c.textContent='';erreur(x);});
 }
 $('bDevis').onclick=accueilDevis;

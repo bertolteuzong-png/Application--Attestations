@@ -83,7 +83,7 @@ function pdf(a,zone){
 }
 
 function historique(){
-  voir('histo');$('liste').textContent='Chargement…';
+  voir('histo');$('outils').textContent='';$('liste').textContent='Chargement…';
   db.collection('attestations').get({source:'server'}).then(function(s){
     var l=s.docs.map(function(x){return x.data();}).sort(function(a,b){return b.numero-a.numero;});
     $('liste').textContent=l.length?'':'Aucune attestation pour le moment.';
@@ -92,6 +92,8 @@ function historique(){
       t.textContent='N° '+trois(a.numero)+' — '+a.civilite+' '+a.nom.toUpperCase()+' — '+dateFr(a.delivrance);
       c.append(t,bouton('Refaire le PDF',function(){pdf(a,z);}),bouton('Corriger',function(){corriger(a);},'s'),z);$('liste').appendChild(c);
     });
+    if(l.length)outils($('outils'),$('liste').children,l.map(function(a){return trois(a.numero)+' '+a.nom;}),'Attestations',
+      [['Numéro','Civilité','Nom','Né(e) le','Lieu','Début','Fin','Durée','Délivrance','Chaudronnerie']].concat(l.map(function(a){return [trois(a.numero),a.civilite,a.nom,dateFr(a.naissance),a.lieu,dateFr(a.debut),dateFr(a.fin),a.duree,dateFr(a.delivrance),a.chaudronnerie?'Oui':'Non'];})));
   }).catch(function(x){$('liste').textContent='';erreur(x);});
 }
 $('bNouveau').onclick=nouveau;$('bHisto').onclick=historique;$('bSortir').onclick=function(){if(confirm('Voulez-vous vraiment vous déconnecter ?'))auth.signOut();};
